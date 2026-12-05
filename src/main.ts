@@ -16,6 +16,11 @@ async function main() {
   state.persisted = await requestPersistence()
 }
 
+// Keep the app on the device so it opens offline (only in the built site, not with `npm run dev`).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch((error: unknown) => console.error(error))
+}
+
 main().catch((error: unknown) => {
   console.error(error)
   app.replaceChildren(h('p', { class: 'error' }, 'Impossible de démarrer Palabras. Recharge la page pour réessayer.'))

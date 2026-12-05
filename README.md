@@ -6,6 +6,8 @@ It shows a Spanish sentence with one word highlighted. You type what the word me
 
 The app runs in the browser, works offline, and can be installed on a phone. Progress is stored only on the device.
 
+**Use it:** https://fukoros.github.io/palabras/ — on Android, open it in Chrome, then menu ⋮ → *Add to home screen* (or *Install app*).
+
 ## Development
 
 Requires Node.js.
@@ -16,6 +18,9 @@ npm run dev     # start a local server
 npm test        # run the tests
 npm run build   # build for production
 ```
+
+Every push to `main` runs the tests, builds the site and publishes it to GitHub Pages
+(`.github/workflows/deploy.yml`).
 
 ## Data
 
