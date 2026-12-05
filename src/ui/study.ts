@@ -1,36 +1,22 @@
 // The study screen: sentence → type the meaning → reveal → right or wrong.
 
-import type { Vocabulary } from '../data'
 import { toDay } from '../learning/days'
 import { answer, markKnown } from '../learning/srs'
 import { totals } from '../learning/stats'
-import type { Day, Direction, Progress } from '../learning/types'
-import type { ProgressStore } from '../storage/db'
+import type { Day, Progress } from '../learning/types'
 import { nextPrompt, type Prompt } from '../study/prompt'
 import { h } from './dom'
+import { DIRECTION, meaningsList, plural, type AppState } from './state'
 
-const DIRECTION: Direction = 'es-fr'
-
-export function startStudy(root: HTMLElement, vocabulary: Vocabulary, store: ProgressStore, initial: Progress) {
-  let progress = initial
-  let saving = false
-
+export function renderStudy(root: HTMLElement, state: AppState) {
   /** Saves the new progress and moves on. Ignores double clicks while saving. */
   async function update(next: Progress) {
-    if (saving) return
-    saving = true
-    try {
-      progress = next
-      await store.save(progress)
-    } finally {
-      saving = false
-    }
-    showNext()
+    if (await state.save(next)) showNext()
   }
 
   function showNext() {
     const today = toDay(new Date())
-    const prompt = nextPrompt(progress, vocabulary, DIRECTION, today)
+    const prompt = nextPrompt(state.progress, state.vocabulary, DIRECTION, today)
     root.replaceChildren(prompt ? askView(prompt, today) : doneView())
   }
 
@@ -50,7 +36,7 @@ export function startStudy(root: HTMLElement, vocabulary: Vocabulary, store: Pro
     const known = h('button', { type: 'button', class: 'link' }, 'Je connais déjà')
     const result = h('div', { class: 'reveal' })
 
-    known.onclick = () => update(markKnown(progress, word.word, DIRECTION, today))
+    known.onclick = () => update(markKnown(state.progress, word.word, DIRECTION, today))
 
     form.onsubmit = (event) => {
       event.preventDefault()
@@ -58,20 +44,13 @@ export function startStudy(root: HTMLElement, vocabulary: Vocabulary, store: Pro
       reveal.remove()
       const right = h('button', { type: 'button', class: 'right' }, 'Juste')
       const wrong = h('button', { type: 'button', class: 'wrong' }, 'Faux')
-      right.onclick = () => update(answer(progress, word.word, DIRECTION, true, today, sentence?.id))
-      wrong.onclick = () => update(answer(progress, word.word, DIRECTION, false, today, sentence?.id))
+      right.onclick = () => update(answer(state.progress, word.word, DIRECTION, true, today, sentence?.id))
+      wrong.onclick = () => update(answer(state.progress, word.word, DIRECTION, false, today, sentence?.id))
       result.replaceChildren(h(
         'div',
         {},
         h('h2', { lang: 'es' }, word.word),
-        h(
-          'dl',
-          { class: 'meanings' },
-          ...word.meanings.flatMap((m) => [
-            h('dt', {}, m.pos),
-            h('dd', {}, h('ul', {}, ...m.glosses.map((g) => h('li', {}, g)))),
-          ]),
-        ),
+        meaningsList(word),
         sentence && h('p', { class: 'translation' }, sentence.french.text),
         sentence && credits(sentence.id, sentence.author, sentence.french.id, sentence.french.author),
         h('div', { class: 'judge' }, wrong, right),
@@ -86,7 +65,7 @@ export function startStudy(root: HTMLElement, vocabulary: Vocabulary, store: Pro
     const card = h(
       'section',
       { class: 'card' },
-      h('p', { class: 'tag' }, prompt.card ? 'Révision' : 'Nouveau mot'),
+      h('p', { class: 'tag' }, `${prompt.card ? 'Révision' : 'Nouveau mot'} · ${plural(prompt.remaining, 'restant')}`),
       sentence
         ? h('p', { class: 'sentence', lang: 'es' }, sentence.before, h('mark', {}, sentence.form), sentence.after)
         : h('div', {}, h('p', { class: 'lone', lang: 'es' }, word.word), h('p', { class: 'no-context' }, 'pas de contexte')),
@@ -95,30 +74,21 @@ export function startStudy(root: HTMLElement, vocabulary: Vocabulary, store: Pro
     )
 
     queueMicrotask(() => input.focus())
-    return h('div', {}, header(`${prompt.remaining} restant${prompt.remaining > 1 ? 's' : ''}`), card, h('p', { class: 'center' }, known))
+    return h('div', {}, card, h('p', { class: 'center' }, known))
   }
 
   function doneView() {
-    const t = totals(progress)
+    const t = totals(state.progress)
     return h(
-      'div',
-      {},
-      header(''),
-      h(
-        'section',
-        { class: 'card done' },
-        h('h2', {}, 'Fini pour aujourd’hui !'),
-        h('p', {}, 'Reviens demain pour de nouveaux mots et tes révisions.'),
-        h('p', { class: 'muted' }, `${t.learned} mot${t.learned > 1 ? 's' : ''} appris au total.`),
-      ),
+      'section',
+      { class: 'card done' },
+      h('h2', {}, 'Fini pour aujourd’hui !'),
+      h('p', {}, 'Reviens demain pour de nouveaux mots et tes révisions.'),
+      h('p', { class: 'muted' }, `${plural(t.learned, 'mot')} appris au total.`),
     )
   }
 
   showNext()
-}
-
-function header(status: string) {
-  return h('header', {}, h('h1', {}, 'Palabras'), h('span', { class: 'muted' }, status))
 }
 
 /** Tatoeba asks for attribution: link both sentences and name their authors. */

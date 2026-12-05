@@ -217,3 +217,297 @@ button.link {
 .error {
   color: var(--wrong);
 }
+
+/* Navigation */
+
+header {
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+nav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+}
+
+nav a[aria-current='page'] {
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+main > * + * {
+  margin-top: 1rem;
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+.card h2 {
+  font-size: 1.05rem;
+  margin: 0 0 0.75rem;
+}
+
+/* Words page */
+
+input[type='search'] {
+  width: 100%;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+
+.chip {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.9rem;
+  border-radius: 999px;
+}
+
+.chip.active {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+
+.word-list {
+  border-top: 1px solid var(--border);
+}
+
+.word-row {
+  border-bottom: 1px solid var(--border);
+}
+
+.word-row summary,
+.missed li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.6rem 0.25rem;
+}
+
+.word-row summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.word-row summary::-webkit-details-marker {
+  display: none;
+}
+
+.word-row[open] {
+  padding-bottom: 0.5rem;
+}
+
+.word-row .meanings,
+.word-row p {
+  margin-left: 0.25rem;
+}
+
+.word {
+  font-weight: 600;
+}
+
+.gloss {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  font-size: 0.75rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.badge.learned {
+  color: var(--right);
+  border-color: currentColor;
+}
+
+.badge.learning {
+  color: var(--accent);
+  border-color: currentColor;
+}
+
+/* Stats page */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.tile {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tile strong {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.chart {
+  margin: 0;
+}
+
+.chart-plot {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: 9rem;
+  padding-left: 2.5rem;
+}
+
+.chart-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.7rem;
+  color: var(--muted);
+  line-height: 0;
+  padding-top: 0;
+  pointer-events: none;
+}
+
+.chart-grid.top {
+  top: 0;
+}
+
+.chart-grid.mid {
+  top: calc((100% - 1.25rem) / 2);
+}
+
+.chart-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: 0;
+  min-width: 0;
+}
+
+.chart-track {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 1px solid var(--muted);
+}
+
+.chart-bar {
+  width: 60%;
+  max-width: 14px;
+  background: var(--accent);
+  border-radius: 4px 4px 0 0;
+}
+
+.chart-col.selected .chart-bar,
+.chart-col:hover .chart-bar {
+  filter: brightness(1.2);
+}
+
+.chart-col.selected .chart-label {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.chart-label {
+  font-size: 0.7rem;
+  color: var(--muted);
+  height: 1rem;
+}
+
+.chart-caption {
+  margin: 0.5rem 0 0;
+  min-height: 1.5em;
+}
+
+.table-view summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+th,
+td {
+  text-align: right;
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+
+.missed {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.missed li {
+  border-bottom: 1px solid var(--border);
+}
+
+/* Settings page */
+
+.button-row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.message {
+  margin: 0.5rem 0 0;
+  min-height: 1.5em;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+a {
+  color: var(--accent);
+}

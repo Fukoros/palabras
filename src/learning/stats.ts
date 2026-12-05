@@ -1,5 +1,6 @@
 // Numbers for the stats page.
 
+import { addDays } from './days'
 import type { Day, Progress } from './types'
 
 export interface MissedWord {
@@ -62,4 +63,16 @@ export function totals(progress: Progress): Totals {
     else result.learning++
   }
   return result
+}
+
+/**
+ * The last `count` days up to `today`, oldest first, with their result.
+ * Days without answers have no result, so a chart can show a gap.
+ */
+export function recentDays(progress: Progress, today: Day, count = 14): { day: Day; result?: DayResult }[] {
+  const byDay = new Map(successByDay(progress).map((r) => [r.day, r]))
+  return Array.from({ length: count }, (_, i) => {
+    const day = addDays(today, i - count + 1)
+    return { day, result: byDay.get(day) }
+  })
 }

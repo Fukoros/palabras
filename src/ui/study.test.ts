@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { Vocabulary } from '../data'
 import { emptyProgress, type Progress } from '../learning/types'
 import { ProgressStore } from '../storage/db'
-import { startStudy } from './study'
+import { AppState } from './state'
+import { renderStudy } from './study'
 
 const vocabulary: Vocabulary = {
   words: [
@@ -39,7 +40,7 @@ function reveal() {
 
 describe('study screen', () => {
   it('shows the sentence with the word highlighted and hides the answer', () => {
-    startStudy(root, vocabulary, store, emptyProgress())
+    renderStudy(root, new AppState(vocabulary, store, emptyProgress()))
     expect(root.querySelector('.sentence')!.textContent).toBe('Vivo en bosques.')
     expect(root.querySelector('mark')!.textContent).toBe('bosques')
     expect(text()).toContain('2 restants')
@@ -47,7 +48,7 @@ describe('study screen', () => {
   })
 
   it('"Révéler" shows all meanings, the translation and the right/wrong buttons', () => {
-    startStudy(root, vocabulary, store, emptyProgress())
+    renderStudy(root, new AppState(vocabulary, store, emptyProgress()))
     reveal()
     expect(text()).toContain('Forêt, bois')
     expect(text()).toContain("J'habite dans des forêts.")
@@ -57,7 +58,7 @@ describe('study screen', () => {
   })
 
   it('"Juste" saves the answer and moves to the next word, shown alone with "pas de contexte"', async () => {
-    startStudy(root, vocabulary, store, emptyProgress())
+    renderStudy(root, new AppState(vocabulary, store, emptyProgress()))
     reveal()
     button('Juste').click()
     await tick()
@@ -69,7 +70,7 @@ describe('study screen', () => {
   })
 
   it('a word answered "Faux" comes back before the day is over', async () => {
-    startStudy(root, vocabulary, store, emptyProgress())
+    renderStudy(root, new AppState(vocabulary, store, emptyProgress()))
     reveal()
     button('Faux').click()
     await tick()
@@ -80,7 +81,7 @@ describe('study screen', () => {
   })
 
   it('"Je connais déjà" skips the word, and an empty queue says "Fini pour aujourd’hui"', async () => {
-    startStudy(root, vocabulary, store, emptyProgress())
+    renderStudy(root, new AppState(vocabulary, store, emptyProgress()))
     button('Je connais déjà').click()
     await tick()
     button('Je connais déjà').click()
@@ -90,7 +91,7 @@ describe('study screen', () => {
   })
 
   it('the keyboard J and F keys answer after revealing', async () => {
-    startStudy(root, vocabulary, store, emptyProgress())
+    renderStudy(root, new AppState(vocabulary, store, emptyProgress()))
     reveal()
     root.querySelector('input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'f' }))
     await tick()

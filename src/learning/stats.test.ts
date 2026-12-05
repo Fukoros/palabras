@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { answer, markKnown } from './srs'
-import { mostMissed, successByDay, totals } from './stats'
+import { mostMissed, recentDays, successByDay, totals } from './stats'
 import { emptyProgress, type Progress } from './types'
 
 /** Applies [word, correct, day] answers in order. */
@@ -78,5 +78,17 @@ describe('total learned', () => {
       ['bosque', false, '2026-12-02'],
     ])
     expect(totals(progress)).toEqual({ learned: 0, learning: 1, alreadyKnown: 0 })
+  })
+})
+
+describe('recent days', () => {
+  it('lists the last days up to today, with gaps for days without answers', () => {
+    const progress = play([
+      ['bosque', true, '2026-12-03'],
+      ['huevo', false, '2026-12-05'],
+    ])
+    const days = recentDays(progress, '2026-12-05', 3)
+    expect(days.map((d) => d.day)).toEqual(['2026-12-03', '2026-12-04', '2026-12-05'])
+    expect(days.map((d) => d.result?.rate)).toEqual([1, undefined, 0])
   })
 })
