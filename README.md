@@ -17,6 +17,25 @@ npm test        # run the tests
 npm run build   # build for production
 ```
 
+## Data
+
+The vocabulary and sentences live in [`data/`](data/). To rebuild them from the sources
+(needs the `bzip2` command; downloads about 300 MB into `.cache/`):
+
+```sh
+npm run build-data
+```
+
+## Data credits
+
+- **Meanings**: [French Wiktionary](https://fr.wiktionary.org) contributors, via the
+  [kaikki.org](https://kaikki.org/frwiktionary/) extraction by wiktextract. CC BY-SA 4.0.
+- **Sentences**: [Tatoeba](https://tatoeba.org) contributors. CC BY 2.0 FR. Each sentence
+  keeps its Tatoeba ID and author.
+- **Word frequencies**: [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit
+  Dave, built from [OpenSubtitles](http://www.opensubtitles.org). CC BY-SA 4.0.
+
 ## License
 
 The code is released under the [MIT License](LICENSE).
+The data in `data/` is released under [CC BY-SA 4.0](data/LICENSE).
